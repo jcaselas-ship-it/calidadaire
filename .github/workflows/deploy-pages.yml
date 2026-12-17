@@ -20,6 +20,8 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    # Las publicaciones automáticas de cada hora no envían correo si fallan: la siguiente lo reintenta
+    continue-on-error: ${{ github.event_name == 'schedule' }}
     steps:
       - uses: actions/checkout@v4
       - name: Descargar las estaciones oficiales (MeteoGalicia)
