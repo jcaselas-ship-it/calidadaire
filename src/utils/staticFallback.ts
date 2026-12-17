@@ -174,6 +174,109 @@ export async function fetchStaticRouteFallback(callsign: string): Promise<{
   };
 }
 
+// ---------- Fuentes ADS-B compatibles con ADSBexchange v2 (sin clave) ----------
+// Se prueban en orden; la primera que responda se usa a partir de entonces.
+const ADSB_SOURCES: Array<{ name: string; url: (lat: number, lon: number, nm: number) => string }> = [
+  { name: 'adsb.fi', url: (la, lo, nm) => `https://opendata.adsb.fi/api/v2/lat/${la}/lon/${lo}/dist/${nm}` },
+  { name: 'airplanes.live', url: (la, lo, nm) => `https://api.airplanes.live/v2/point/${la}/${lo}/${nm}` },
+  { name: 'adsb.lol', url: (la, lo, nm) => `https://api.adsb.lol/v2/lat/${la}/lon/${lo}/dist/${nm}` },
+];
+const CORRIDOR_POINT: Record<CorridorMode, { lat: number; lon: number; nm: number }> = {
+  galicia: { lat: 43.3623, lon: -8.4115, nm: 200 },
+  iberia: { lat: 40.4168, lon: -3.7038, nm: 250 },
+  europe: { lat: 44.5, lon: -1.5, nm: 250 },
+};
+const COMMERCIAL_PREFIXES = new Set([
+  'IBE', 'IBS', 'ANE', 'VLG', 'AEA', 'RYR', 'RUK', 'EZY', 'EJU', 'EZS', 'BAW', 'AFR', 'DLH', 'KLM',
+  'TAP', 'PGA', 'SWR', 'AUA', 'BEL', 'EIN', 'SAS', 'FIN', 'ITY', 'EWG', 'EXS', 'TOM', 'VKG', 'TVF',
+  'NOZ', 'NSZ', 'VOE', 'WZZ', 'WMT', 'UAL', 'DAL', 'AAL', 'ACA', 'AMX', 'AVA', 'LAN', 'TAM', 'ARG',
+  'QTR', 'UAE', 'ETD', 'THY', 'RAM', 'RJA', 'MSR', 'SIA', 'CPA', 'ANA', 'JAL', 'KAL', 'FDX', 'UPS',
+  'BCS', 'DHL', 'GEC', 'SWT', 'EVE', 'WFL', 'PLM', 'UXI', 'IBB', 'JTD', 'TUI', 'CFG', 'OCN',
+]);
+function isLikelyCommercial(callsign: string, category: string | null): boolean {
+  if (!callsign || callsign.length < 4) return false;
+  if (COMMERCIAL_PREFIXES.has(callsign.slice(0, 3))) return true;
+  if (/^[A-Z]{3}\d{1,4}[A-Z]{0,2}$/.test(callsign)) {
+    return category === 'A2' || category === 'A3' || category === 'A4' || category === 'A5';
+  }
+  return false;
+}
+interface RawAc {
+  hex?: string; flight?: string; r?: string; t?: string; category?: string; lat?: number; lon?: number;
+  alt_baro?: number | 'ground'; alt_geom?: number; gs?: number; track?: number; baro_rate?: number;
+  geom_rate?: number; squawk?: string; seen_pos?: number;
+}
+let workingSource = -1; // índice de la fuente que funcionó la última vez
+
+async function fetchWithTimeout(url: string, ms: number): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), ms);
+  try {
+    return await fetch(url, { signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function fetchAdsbFlights(corridor: CorridorMode): Promise<{ timestamp: number; source: string; flights: LiveFlight[] } | null> {
+  const pt = CORRIDOR_POINT[corridor] || CORRIDOR_POINT.galicia;
+  const order = ADSB_SOURCES.map((_, i) => i);
+  if (workingSource >= 0) order.unshift(...order.splice(workingSource, 1));
+  for (const i of order) {
+    const src = ADSB_SOURCES[i];
+    try {
+      const res = await fetchWithTimeout(src.url(pt.lat, pt.lon, pt.nm), 8000);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = (await res.json()) as { ac?: RawAc[]; now?: number };
+      if (!Array.isArray(data.ac)) throw new Error('sin datos');
+      workingSource = i;
+      const now = Date.now();
+      const flights: LiveFlight[] = [];
+      for (const ac of data.ac) {
+        const callsign = (ac.flight || '').trim().toUpperCase();
+        if (!callsign || typeof ac.lat !== 'number' || typeof ac.lon !== 'number') continue;
+        if (ac.alt_baro === 'ground') continue;
+        const altFt = typeof ac.alt_baro === 'number' ? ac.alt_baro : typeof ac.alt_geom === 'number' ? ac.alt_geom : 0;
+        const gsKt = typeof ac.gs === 'number' ? ac.gs : 0;
+        if (altFt < 300 || gsKt < 80) continue;
+        const category = ac.category ?? null;
+        if (!isLikelyCommercial(callsign, category)) continue;
+        const altMeters = Math.round(altFt * 0.3048);
+        const speedKmh = Math.round(gsKt * 1.852);
+        const hex = ac.hex || callsign;
+        flights.push({
+          hex, callsign, registration: ac.r ?? null, typeCode: ac.t ?? null, category,
+          lat: ac.lat, lon: ac.lon, altBaroFt: Math.round(altFt), altMeters,
+          groundSpeedKt: Math.round(gsKt), speedKmh,
+          trackDeg: typeof ac.track === 'number' ? Math.round(ac.track * 10) / 10 : 0,
+          vertRateFpm: typeof ac.baro_rate === 'number' ? ac.baro_rate : typeof ac.geom_rate === 'number' ? ac.geom_rate : 0,
+          squawk: ac.squawk ?? null,
+          seenSec: typeof ac.seen_pos === 'number' ? Math.round(ac.seen_pos) : 0,
+          history: [{ t: now, lat: ac.lat, lon: ac.lon, altMeters, speedKmh }],
+        });
+      }
+      flights.sort((a, b) => haversineKm(a.lat, a.lon, 43.3623, -8.4115) - haversineKm(b.lat, b.lon, 43.3623, -8.4115));
+      const dataMs = typeof data.now === 'number' ? (data.now > 1e12 ? data.now : data.now * 1000) : now;
+      return { timestamp: Math.min(dataMs, now), source: src.name, flights: flights.slice(0, 60) };
+    } catch (err) {
+      console.warn(`Misión vuelo: ${src.name} no disponible`, err);
+      if (workingSource === i) workingSource = -1;
+    }
+  }
+  return null;
+}
+
+/** Primero las fuentes ADS-B (cada 20 s); si ninguna responde, OpenSky (como mucho cada 60 s). */
+let lastOpenSky: { at: number; corridor: CorridorMode; data: { timestamp: number; source: string; flights: LiveFlight[] } } | null = null;
+export async function fetchStaticFlights(corridor: CorridorMode): Promise<{ timestamp: number; source: string; flights: LiveFlight[] }> {
+  const adsb = await fetchAdsbFlights(corridor);
+  if (adsb) return adsb;
+  if (lastOpenSky && lastOpenSky.corridor === corridor && Date.now() - lastOpenSky.at < 60000) return lastOpenSky.data;
+  const data = await fetchStaticFlightsFallback(corridor);
+  lastOpenSky = { at: Date.now(), corridor, data };
+  return data;
+}
+
 /** OpenSky ha agotado el cupo diario de esta conexión; retryMs = cuánto esperar. */
 export class RateLimitError extends Error {
   constructor(public retryMs: number) {

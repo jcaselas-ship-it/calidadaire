@@ -36,7 +36,7 @@ import {
 } from './utils/flightMath';
 import {
   fetchStaticAirportsFallback,
-  fetchStaticFlightsFallback,
+  fetchStaticFlights,
   fetchStaticRouteFallback,
   RateLimitError,
 } from './utils/staticFallback';
@@ -257,7 +257,7 @@ export default function App() {
           return;
         }
         try {
-          data = await fetchStaticFlightsFallback(targetCorridor);
+          data = await fetchStaticFlights(targetCorridor);
         } catch (err) {
           if (err instanceof RateLimitError) {
             const until = Date.now() + err.retryMs;
@@ -317,9 +317,9 @@ export default function App() {
   );
 
   useEffect(() => {
-    // Con servidor propio, cada 15 s. Solo con OpenSky (GitHub Pages), cada 60 s para no agotar
-    // el cupo gratuito (400 créditos al día por conexión). Con la pestaña oculta no se pide nada.
-    const intervalMs = hasBackendApi ? 15000 : 60000;
+    // Con servidor propio, cada 15 s. En GitHub Pages, cada 20 s (si se acaba usando OpenSky,
+    // fetchStaticFlights solo le pregunta cada 60 s). Con la pestaña oculta no se pide nada.
+    const intervalMs = hasBackendApi ? 15000 : 20000;
     let last = 0;
     const tick = () => {
       if (document.hidden) return;

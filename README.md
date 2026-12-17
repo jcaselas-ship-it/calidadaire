@@ -6,7 +6,7 @@ Página para clase: aviones comerciales en tiempo real sobre Galicia y A Coruña
 
 ## De dónde salen los datos
 
-- **Aviones:** [OpenSky Network](https://opensky-network.org), pedidos directamente desde el navegador cada 60 segundos. Entre una consulta y otra, la página mueve cada avión según su rumbo y velocidad.
+- **Aviones:** se piden directamente desde el navegador cada 20 segundos a la primera fuente gratuita que responda: [adsb.fi](https://adsb.fi), [airplanes.live](https://airplanes.live) o [adsb.lol](https://adsb.lol). Si ninguna responde, a [OpenSky Network](https://opensky-network.org), cada 60 segundos (ver límite abajo). Entre una consulta y otra, la página mueve cada avión según su rumbo y velocidad.
 - **Rutas (origen y destino):** [adsbdb](https://www.adsbdb.com), solo del avión que se elige.
 - **Viento y pista en uso en Alvedro, Lavacolla y Peinador:** [Open-Meteo](https://open-meteo.com).
 
