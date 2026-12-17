@@ -178,7 +178,6 @@ export async function fetchStaticRouteFallback(callsign: string): Promise<{
 // Se prueban en orden; la primera que responda se usa a partir de entonces.
 const ADSB_SOURCES: Array<{ name: string; url: (lat: number, lon: number, nm: number) => string }> = [
   { name: 'adsb.fi', url: (la, lo, nm) => `https://opendata.adsb.fi/api/v2/lat/${la}/lon/${lo}/dist/${nm}` },
-  { name: 'airplanes.live', url: (la, lo, nm) => `https://api.airplanes.live/v2/point/${la}/${lo}/${nm}` },
   { name: 'adsb.lol', url: (la, lo, nm) => `https://api.adsb.lol/v2/lat/${la}/lon/${lo}/dist/${nm}` },
 ];
 const CORRIDOR_POINT: Record<CorridorMode, { lat: number; lon: number; nm: number }> = {
@@ -227,12 +226,14 @@ async function fetchAdsbFlights(corridor: CorridorMode): Promise<{ timestamp: nu
     try {
       const res = await fetchWithTimeout(src.url(pt.lat, pt.lon, pt.nm), 8000);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = (await res.json()) as { ac?: RawAc[]; now?: number };
-      if (!Array.isArray(data.ac)) throw new Error('sin datos');
+      const data = (await res.json()) as { ac?: RawAc[]; aircraft?: RawAc[]; now?: number };
+      // adsb.fi llama a la lista "aircraft"; adsb.lol, "ac"
+      const lista = Array.isArray(data.ac) ? data.ac : data.aircraft;
+      if (!Array.isArray(lista)) throw new Error('sin datos');
       workingSource = i;
       const now = Date.now();
       const flights: LiveFlight[] = [];
-      for (const ac of data.ac) {
+      for (const ac of lista) {
         const callsign = (ac.flight || '').trim().toUpperCase();
         if (!callsign || typeof ac.lat !== 'number' || typeof ac.lon !== 'number') continue;
         if (ac.alt_baro === 'ground') continue;
