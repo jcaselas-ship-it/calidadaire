@@ -2,6 +2,9 @@ name: Publicar en GitHub Pages
 on:
   push:
     branches: ["main"]
+  schedule:
+    # Cada hora: copia de las estaciones de la Xunta por si el navegador no puede leerlas directamente
+    - cron: "23 * * * *"
   workflow_dispatch:
 permissions:
   contents: read
@@ -16,8 +19,17 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+      - name: Descargar las estaciones oficiales (MeteoGalicia)
+        continue-on-error: true
+        run: |
+          curl -fsS --retry 3 --max-time 60 -A "calidadaire (GitHub Actions)" \
+            https://servizos.meteogalicia.gal/mgrss/caire/jsonICAActual.action -o estaciones.tmp
+          python3 -c "import json;d=json.load(open('estaciones.tmp'));assert d['icas']"
+          mv estaciones.tmp estaciones.json
+          rm -f estaciones.tmp
       - uses: actions/configure-pages@v5
       # Página estática: se publica tal cual, sin compilar
       - uses: actions/upload-pages-artifact@v3

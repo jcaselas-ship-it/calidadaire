@@ -1,6 +1,6 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Calidad del aire</title>
-<meta name="description" content="Calidad del aire en Galicia para clase: semáforo, contaminantes explicados, previsión y polen.">
+<meta name="description" content="Calidad del aire en Galicia para clase: semáforo, estaciones oficiales, contaminantes explicados, previsión, viento, polen y comparación con el mundo.">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0d1a2d">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -13,50 +13,76 @@
 :root[data-theme=dark]{color-scheme:dark;--f:#0d1a2d;--t:#e8f0fa;--p:#172a46;--b:#2d476b;--s:#9fb3cc}
 :root[data-theme=light]{color-scheme:light}
 [data-theme=dark] .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.9)}
+.leaflet-tooltip{color:#10233f}
 body{margin:0;background:var(--f);color:var(--t);font:16px/1.5 system-ui,sans-serif}
 main{max-width:900px;margin:auto;padding:14px}h1{margin:0;font-size:1.8rem}h2{font-size:1.1rem;margin:0 0 8px}
 .sub{color:var(--s);margin:0 0 6px}
 section{background:var(--p);border-radius:12px;padding:12px 16px;margin-top:12px}
-button{font:inherit;min-height:44px;padding:8px 12px;margin:8px 6px 0 0;border:0;border-radius:8px;color:#fff;font-weight:600;cursor:pointer;background:#1565c0}
-#tema{background:#8a5a00}#ayuda{background:#b4236b;min-width:44px}
-#idioma{display:inline-flex;border:2px solid var(--b);border-radius:10px;overflow:hidden;vertical-align:middle;margin-top:8px}
-#idioma button{margin:0;border-radius:0;background:var(--p);color:var(--t);min-width:44px;min-height:40px}#idioma button[aria-pressed=true]{background:#1565c0;color:#fff}
+button{font:inherit;min-height:44px;padding:8px 12px;margin:0;border:0;border-radius:8px;color:#fff;font-weight:600;cursor:pointer;background:#1565c0}
+#barra{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+#tema{background:#8a5a00}#ayuda{background:#b4236b;min-width:44px}#proy{background:#6d3fc4}
+#idioma{display:inline-flex;border:2px solid var(--b);border-radius:10px;overflow:hidden}
+#idioma button{border-radius:0;background:var(--p);color:var(--t);min-width:44px;min-height:40px}#idioma button[aria-pressed=true]{background:#1565c0;color:#fff}
+#barra label{display:flex;align-items:center;gap:6px;cursor:pointer}
 #mapa{height:42vh;min-height:260px;border-radius:12px;margin-top:10px;z-index:0}
 .icono{display:flex;align-items:center;justify-content:center;border-radius:50%;font:700 13px system-ui;box-shadow:0 0 0 2px #fff,0 1px 4px #0008}
 .icono.sel{box-shadow:0 0 0 3px #1565c0,0 0 0 5px #fff,0 1px 6px #000a}
+.est{width:12px;height:12px;transform:rotate(45deg);border:1.5px solid #10233f;box-shadow:0 0 2px #000}
 #ciudades{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-#ciudades button{margin:0;background:var(--p);color:var(--t);border:2px solid var(--b);display:flex;align-items:center;gap:6px}
+#ciudades button{background:var(--p);color:var(--t);border:2px solid var(--b);display:flex;align-items:center;gap:6px}
 #ciudades button[aria-pressed=true]{border-color:#1565c0;background:#1565c0;color:#fff}
-.dot{width:12px;height:12px;border-radius:50%;display:inline-block;box-shadow:0 0 0 1px #0005;flex:none}
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block;box-shadow:0 0 0 1px #0005;flex:none;vertical-align:middle}
 #ahora{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;align-items:center}
-#num{width:110px;height:110px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;grid-row:span 3}
+#num{width:110px;height:110px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;grid-row:span 4}
 #num b{font-size:2.6rem;line-height:1}#num small{font-size:.75rem;opacity:.85}
-#nivel{font-size:1.6rem;font-weight:800}#consejo{font-size:1.05rem}#uv{color:var(--s);font-size:.95rem}
+#nivel{font-size:1.6rem;font-weight:800}#consejo{font-size:1.05rem}.dato{color:var(--s);font-size:.95rem}
+.aviso{border-radius:10px;padding:10px 14px;margin-top:12px;font-weight:600;background:#f0e641;color:#10233f}
 .rejilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
 .tarjeta{border:1px solid var(--b);border-radius:10px;padding:10px 12px}
 .tarjeta .cab{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-.tarjeta .val{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tarjeta .val{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 .barra{height:8px;border-radius:4px;background:var(--b);margin:6px 0;overflow:hidden}.barra i{display:block;height:100%}
 .tarjeta p{margin:4px 0 0;font-size:.9rem;color:var(--s)}
-#grafica svg{width:100%;height:auto;display:block}#grafica text{fill:var(--s);font:11px system-ui}
-#ranking ol{margin:0;padding-left:1.6em}#ranking li{padding:3px 0;cursor:pointer}#ranking li span{font-variant-numeric:tabular-nums;font-weight:700}
+#pestanas{display:flex;gap:6px;margin-bottom:8px}#pestanas button{background:var(--p);color:var(--t);border:2px solid var(--b);min-height:38px;padding:4px 12px}
+#pestanas button[aria-pressed=true]{background:#1565c0;border-color:#1565c0;color:#fff}
+#svg svg{width:100%;height:auto;display:block}#svg text{fill:var(--s);font:11px system-ui}
+.leyenda{font-size:.85rem;color:var(--s);margin-top:4px}.leyenda i{display:inline-block;width:16px;height:3px;vertical-align:middle;margin:0 4px 0 10px}
+#ranking ol{margin:0;padding-left:1.6em}#ranking li{padding:3px 0;cursor:pointer}#ranking li span:not(.dot){font-variant-numeric:tabular-nums;font-weight:700}
+#mundo .fila{display:grid;grid-template-columns:9em 1fr 3em;gap:8px;align-items:center;padding:2px 0}
+#mundo .fila .bar{height:16px;border-radius:4px}#mundo .fila b{text-align:right;font-variant-numeric:tabular-nums}
+#mundo .fila.casa{font-weight:700}
 details{border-top:1px solid var(--b);padding:8px 0}details:first-of-type{border-top:0}summary{cursor:pointer;font-weight:600}
 dialog{max-width:min(90vw,520px);border:0;border-radius:12px;background:var(--p);color:var(--t)}
-#aviso{color:#b45309}[data-theme=dark] #aviso{color:#fbbf24}
+#avisoRed{color:#b45309}[data-theme=dark] #avisoRed{color:#fbbf24}
+#salir{display:none}
 small{opacity:.85}
-@media(max-width:600px){main{padding:8px}h1{font-size:1.4rem}#ahora{grid-template-columns:1fr;justify-items:center;text-align:center}#num{grid-row:auto}section{padding:10px 12px}}
+/* Modo proyector: mapa a pantalla completa y semáforo grande */
+.proy main{max-width:none;padding:0}
+.proy main>*:not(#mapa):not(#ahora):not(#salir){display:none!important}
+.proy #mapa{height:100vh;margin:0;border-radius:0}
+.proy #ahora{position:fixed;left:16px;right:16px;bottom:16px;z-index:1000;max-width:820px;margin:auto;font-size:1.3rem;box-shadow:0 4px 20px #0008}
+.proy #num{width:150px;height:150px}.proy #num b{font-size:3.6rem}.proy #nivel{font-size:2.2rem}
+.proy #salir{display:block;position:fixed;top:10px;right:10px;z-index:1001;background:#6d3fc4}
+@media(max-width:600px){main{padding:8px}h1{font-size:1.4rem}#ahora{grid-template-columns:1fr;justify-items:center;text-align:center}#num{grid-row:auto}section{padding:10px 12px}#mundo .fila{grid-template-columns:7em 1fr 2.5em}}
 </style></head><body><main>
 <h1 id="h1">Calidad del aire</h1>
 <p class="sub" id="sub"></p>
-<button id="tema"></button> <button id="ayuda">?</button>
-<span id="idioma" role="group" aria-label="Idioma"><button data-l="0">ES</button><button data-l="1">GL</button><button data-l="2">EN</button></span>
+<div id="barra">
+  <button id="tema"></button><button id="ayuda">?</button>
+  <span id="idioma" role="group" aria-label="Idioma"><button data-l="0">ES</button><button data-l="1">GL</button><button data-l="2">EN</button></span>
+  <button id="proy"></button>
+  <label><input type="checkbox" id="verEst" checked> <span id="lEst"></span></label>
+</div>
 <div id="mapa"></div>
 <div id="ciudades" role="group"></div>
-<section id="ahora" aria-live="polite"><div id="num"><b>–</b><small>EAQI</small></div><div id="nivel"></div><div id="consejo"></div><div id="uv"></div></section>
-<p id="aviso" hidden></p>
+<section id="ahora" aria-live="polite"><div id="num"><b>–</b><small>EAQI</small></div><div id="nivel"></div><div id="consejo"></div><div class="dato" id="tiempo"></div><div class="dato" id="estacion"></div></section>
+<button id="salir"></button>
+<div id="calima" class="aviso" hidden></div>
+<p id="avisoRed" hidden></p>
 <section><h2 id="tcont"></h2><div class="rejilla" id="cont"></div></section>
-<section id="grafica"><h2 id="tprev"></h2><div id="svg"></div></section>
+<section id="grafica"><h2 id="tgraf"></h2><div id="pestanas"><button id="pPrev" aria-pressed="true"></button><button id="pHist" aria-pressed="false"></button></div><div id="svg"></div><div class="leyenda" id="leyenda"></div></section>
 <section id="ranking"><h2 id="trank"></h2><ol id="lista"></ol></section>
+<section id="mundo"><h2 id="tmundo"></h2><div id="filas"></div><small id="nmundo"></small></section>
 <section><h2 id="tpolen"></h2><div class="rejilla" id="polen"></div><small id="npolen"></small></section>
 <section><h2 id="tapr"></h2><div id="aprende"></div></section>
 <small id="fuente"></small>
@@ -69,11 +95,19 @@ const $=id=>document.getElementById(id);
 const L0=(()=>{let v=new URLSearchParams(location.search).get('lang');try{v=v??localStorage.getItem('idioma');}catch(_){}return [1,2].includes(+v)?+v:0;})();
 const tr=(...x)=>x[L0], LOC=[['es-ES'],['gl-ES','es-ES'],['en-GB']][L0];
 const fmt=(n,d=0)=>Number(n).toLocaleString(LOC,{maximumFractionDigits:d});
+const el=(tag,props={},...hijos)=>{const e=Object.assign(document.createElement(tag),props);e.append(...hijos);return e;};
+const distKm=(a,b,c,d)=>{const R=Math.PI/180,x=Math.sin((c-a)*R/2)**2+Math.cos(a*R)*Math.cos(c*R)*Math.sin((d-b)*R/2)**2;return 12742*Math.asin(Math.sqrt(x));};
 
 const CIUDADES=[
   {n:'A Coruña',lat:43.3623,lon:-8.4115},{n:'Santiago',lat:42.8782,lon:-8.5448},{n:'Vigo',lat:42.2406,lon:-8.7207},
   {n:'Ourense',lat:42.3358,lon:-7.8639},{n:'Lugo',lat:43.0097,lon:-7.556},{n:'Pontevedra',lat:42.431,lon:-8.6444},{n:'Ferrol',lat:43.4832,lon:-8.2369}];
-// Índice europeo de calidad del aire (EAQI): tramos, colores oficiales de la Agencia Europea de Medio Ambiente y consejos
+const MUNDO=[
+  {n:'Madrid',lat:40.4168,lon:-3.7038},{n:'Barcelona',lat:41.3874,lon:2.1686},{n:tr('Lisboa','Lisboa','Lisbon'),lat:38.7223,lon:-9.1393},
+  {n:tr('París','París','Paris'),lat:48.8566,lon:2.3522},{n:tr('Londres','Londres','London'),lat:51.5072,lon:-0.1276},{n:tr('Roma','Roma','Rome'),lat:41.9028,lon:12.4964},
+  {n:tr('Nueva York','Nova York','New York'),lat:40.7128,lon:-74.006},{n:tr('Ciudad de México','Cidade de México','Mexico City'),lat:19.4326,lon:-99.1332},
+  {n:tr('El Cairo','O Cairo','Cairo'),lat:30.0444,lon:31.2357},{n:tr('Nueva Delhi','Nova Deli','New Delhi'),lat:28.6139,lon:77.209},
+  {n:tr('Pekín','Pequín','Beijing'),lat:39.9042,lon:116.4074},{n:tr('Tokio','Toquio','Tokyo'),lat:35.6762,lon:139.6503}];
+// Índice europeo de calidad del aire (EAQI): tramos y colores oficiales de la Agencia Europea de Medio Ambiente
 const NIVELES=[
   {max:20,c:'#50f0e6',tx:'#10233f',n:tr('Buena','Boa','Good'),k:tr('¡Aire limpio! Buen día para jugar fuera.','Aire limpo! Bo día para xogar fóra.','Clean air! A good day to play outside.')},
   {max:40,c:'#50ccaa',tx:'#10233f',n:tr('Razonable','Razoable','Fair'),k:tr('Aire bastante limpio. Puedes jugar fuera con normalidad.','Aire bastante limpo. Podes xogar fóra con normalidade.','Fairly clean air. You can play outside as usual.')},
@@ -82,7 +116,6 @@ const NIVELES=[
   {max:100,c:'#960032',tx:'#fff',n:tr('Muy mala','Moi mala','Very poor'),k:tr('Aire muy malo. Mejor actividades tranquilas y bajo techo.','Aire moi malo. Mellor actividades tranquilas e baixo teito.','Very poor air. Better to do calm activities indoors.')},
   {max:Infinity,c:'#7d2181',tx:'#fff',n:tr('Extremadamente mala','Extremadamente mala','Extremely poor'),k:tr('Aire peligroso. Quédate dentro y sigue los avisos de los adultos.','Aire perigoso. Quédate dentro e segue os avisos dos adultos.','Dangerous air. Stay indoors and follow adults’ advice.')}];
 const nivel=v=>NIVELES.find(x=>v<=x.max)||NIVELES[5];
-
 const CONTAMINANTES=[
   {k:'pm2_5',i:'european_aqi_pm2_5',n:tr('Partículas finas (PM2,5)','Partículas finas (PM2,5)','Fine particles (PM2.5)'),
    d:tr('Motas finísimas, unas 30 veces más finas que un pelo. Vienen del humo de coches, calefacciones e incendios.','Motas finísimas, unhas 30 veces máis finas ca un pelo. Veñen do fume de coches, calefaccións e incendios.','Tiny specks, about 30 times thinner than a hair. They come from car exhaust, heating and fires.')},
@@ -102,26 +135,31 @@ const POLENES=[
   {k:'mugwort_pollen',n:tr('Artemisa','Artemisa','Mugwort')},{k:'ragweed_pollen',n:tr('Ambrosía','Ambrosía','Ragweed')}];
 const nivelPolen=v=>v<1?[tr('Nada','Nada','None'),'#9fb3cc']:v<10?[tr('Bajo','Baixo','Low'),'#50ccaa']:v<50?[tr('Medio','Medio','Moderate'),'#f0e641']:v<200?[tr('Alto','Alto','High'),'#ff5050']:[tr('Muy alto','Moi alto','Very high'),'#960032'];
 const nivelUV=v=>v<3?tr('bajo','baixo','low'):v<6?tr('moderado','moderado','moderate'):v<8?tr('alto','alto','high'):v<11?tr('muy alto','moi alto','very high'):tr('extremo','extremo','extreme');
+const RUMBOS=tr('norte,noreste,este,sureste,sur,suroeste,oeste,noroeste','norte,nordés,leste,sueste,sur,suroeste,oeste,noroeste','north,north-east,east,south-east,south,south-west,west,north-west').split(',');
+const NOMBRE_PARAM={O3:'O₃',NO2:'NO₂',SO2:'SO₂',PM25:'PM2,5',PM10:'PM10',CO:'CO'};
 
 // ---------- Textos fijos, idioma y tema ----------
 document.documentElement.lang=tr('es','gl','en');
 document.title=$('h1').textContent=tr('Calidad del aire','Calidade do aire','Air quality');
-$('sub').textContent=tr('¿Cómo está hoy el aire que respiramos en Galicia?','Como está hoxe o aire que respiramos en Galicia?','How is the air we breathe in Galicia today?');
-$('tcont').textContent=tr('¿Qué hay en el aire?','Que hai no aire?','What is in the air?');
-$('tprev').textContent=tr('Previsión: próximas 48 horas','Previsión: próximas 48 horas','Forecast: next 48 hours');
-$('trank').textContent=tr('¿Qué ciudad tiene hoy el aire más limpio?','Que cidade ten hoxe o aire máis limpo?','Which city has the cleanest air today?');
-$('tpolen').textContent=tr('Polen: lo más alto en las próximas 24 h','Pole: o máis alto nas próximas 24 h','Pollen: highest in the next 24 h');
-$('npolen').textContent=tr('En invierno casi no hay polen; sube en primavera.','No inverno case non hai pole; sobe na primavera.','There is hardly any pollen in winter; it rises in spring.');
-$('tapr').textContent=tr('Aprende más','Aprende máis','Learn more');
-$('gtit').textContent=tr('¿Cómo se usa?','Como se usa?','How to use it');
-$('cerrar').textContent=tr('Cerrar','Pechar','Close');
-$('ayuda').setAttribute('aria-label',$('gtit').textContent);
+const T={sub:tr('¿Cómo está hoy el aire que respiramos en Galicia?','Como está hoxe o aire que respiramos en Galicia?','How is the air we breathe in Galicia today?'),
+  proy:tr('Proyector','Proxector','Projector'),salir:tr('Salir del proyector','Saír do proxector','Exit projector'),
+  lEst:tr('Estaciones oficiales (Xunta)','Estacións oficiais (Xunta)','Official stations (Xunta)'),
+  tcont:tr('¿Qué hay en el aire?','Que hai no aire?','What is in the air?'),tgraf:tr('¿Cómo cambia el aire?','Como cambia o aire?','How does the air change?'),
+  pPrev:tr('Próximas 48 h','Próximas 48 h','Next 48 h'),pHist:tr('Últimos 7 días','Últimos 7 días','Last 7 days'),
+  trank:tr('¿Qué ciudad gallega tiene hoy el aire más limpio?','Que cidade galega ten hoxe o aire máis limpo?','Which Galician city has the cleanest air today?'),
+  tmundo:tr('¿Y en el resto del mundo?','E no resto do mundo?','And in the rest of the world?'),
+  nmundo:tr('Ahora mismo, con el mismo índice europeo. Las grandes ciudades con mucho tráfico, industria o desierto cerca suelen tener peor aire.','Agora mesmo, co mesmo índice europeo. As grandes cidades con moito tráfico, industria ou deserto preto adoitan ter peor aire.','Right now, on the same European index. Big cities with heavy traffic, industry or a nearby desert usually have worse air.'),
+  tpolen:tr('Polen: lo más alto en las próximas 24 h','Pole: o máis alto nas próximas 24 h','Pollen: highest in the next 24 h'),
+  npolen:tr('En invierno casi no hay polen; sube en primavera.','No inverno case non hai pole; sobe na primavera.','There is hardly any pollen in winter; it rises in spring.'),
+  tapr:tr('Aprende más','Aprende máis','Learn more'),gtit:tr('¿Cómo se usa?','Como se usa?','How to use it'),cerrar:tr('Cerrar','Pechar','Close')};
+for(const k in T)if($(k))$(k).textContent=T[k];
+$('ayuda').setAttribute('aria-label',T.gtit);
 $('gtxt').replaceChildren(...[
-  tr('Toca una ciudad en el mapa o en los botones.','Toca unha cidade no mapa ou nos botóns.','Tap a city on the map or the buttons.'),
-  tr('El número es el índice europeo de calidad del aire: cuanto más bajo, más limpio.','O número é o índice europeo de calidade do aire: canto máis baixo, máis limpo.','The number is the European Air Quality Index: the lower, the cleaner.'),
-  tr('Los colores son como un semáforo: azul y verde, bien; amarillo, regular; rojo y morado, mal.','As cores son coma un semáforo: azul e verde, ben; amarelo, regular; vermello e morado, mal.','The colours work like traffic lights: blue and green are good, yellow is so-so, red and purple are bad.'),
-  tr('Son estimaciones de un modelo europeo (Copernicus), no medidas de una estación concreta.','Son estimacións dun modelo europeo (Copernicus), non medidas dunha estación concreta.','These are estimates from a European model (Copernicus), not readings from a specific station.')
-].map(x=>Object.assign(document.createElement('li'),{textContent:x})));
+  tr('Toca una ciudad en el mapa o en los botones. Con «Mi ubicación» puedes ver el aire donde estás.','Toca unha cidade no mapa ou nos botóns. Con «A miña localización» podes ver o aire onde estás.','Tap a city on the map or the buttons. “My location” shows the air where you are.'),
+  tr('El número grande es el índice europeo de calidad del aire: cuanto más bajo, más limpio. Los colores son como un semáforo.','O número grande é o índice europeo de calidade do aire: canto máis baixo, máis limpo. As cores son coma un semáforo.','The big number is the European Air Quality Index: the lower, the cleaner. The colours work like traffic lights.'),
+  tr('Los círculos son estimaciones de un modelo europeo (Copernicus). Los rombos pequeños son las estaciones oficiales de la Xunta, que miden el aire de verdad.','Os círculos son estimacións dun modelo europeo (Copernicus). Os rombos pequenos son as estacións oficiais da Xunta, que miden o aire de verdade.','Circles are estimates from a European model (Copernicus). Small diamonds are the Xunta’s official stations, which actually measure the air.'),
+  tr('«Proyector» pone el mapa a pantalla completa para la pizarra digital.','«Proxector» pon o mapa a pantalla completa para o encerado dixital.','“Projector” shows the map full screen for the whiteboard.')
+].map(x=>el('li',{textContent:x})));
 $('ayuda').onclick=()=>$('guia').showModal(); $('cerrar').onclick=()=>$('guia').close();
 $('guia').onclick=ev=>{if(ev.target===$('guia'))$('guia').close();};
 function tema(t){
@@ -134,129 +172,204 @@ tema(guardado||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dar
 $('tema').onclick=()=>tema(document.documentElement.dataset.theme==='dark'?'light':'dark');
 document.querySelectorAll('[data-l]').forEach(b=>{b.setAttribute('aria-pressed',+b.dataset.l===L0);
   b.onclick=()=>{try{localStorage.setItem('idioma',b.dataset.l);}catch(_){}location.search='lang='+b.dataset.l;};});
-
-// Aprende más
 $('aprende').replaceChildren(...[
   [tr('¿Qué es el índice europeo?','Que é o índice europeo?','What is the European index?'),
    tr('Es una nota de 0 a 100 o más que resume varios contaminantes. Se fija en el peor de ellos: si uno está alto, el índice sube aunque los demás estén bien.','É unha nota de 0 a 100 ou máis que resume varios contaminantes. Fíxase no peor deles: se un está alto, o índice sobe aínda que os demais estean ben.','It is a score from 0 to 100 or more that sums up several pollutants. It follows the worst one: if one is high, the index rises even if the others are fine.')],
+  [tr('¿Modelo o estación?','Modelo ou estación?','Model or station?'),
+   tr('El modelo europeo calcula el aire en toda Europa con satélites y ordenadores, como el parte del tiempo. Las estaciones de la Xunta son aparatos que miden el aire en un sitio concreto. La Xunta usa su propio índice, con nombres algo distintos.','O modelo europeo calcula o aire en toda Europa con satélites e ordenadores, coma o parte do tempo. As estacións da Xunta son aparellos que miden o aire nun sitio concreto. A Xunta usa o seu propio índice, con nomes algo distintos.','The European model calculates the air across Europe using satellites and computers, like a weather forecast. The Xunta’s stations are devices that measure the air in one spot. The Xunta uses its own index, with slightly different names.')],
   [tr('¿Qué significa µg/m³?','Que significa µg/m³?','What does µg/m³ mean?'),
    tr('Microgramos por metro cúbico: cuánta cantidad de algo hay en un cubo de aire de 1 metro de lado. Un microgramo es la millonésima parte de un gramo.','Microgramos por metro cúbico: canta cantidade de algo hai nun cubo de aire de 1 metro de lado. Un microgramo é a millonésima parte dun gramo.','Micrograms per cubic metre: how much of something is in a 1-metre cube of air. A microgram is a millionth of a gram.')],
-  [tr('¿Por qué Galicia suele tener buen aire?','Por que Galicia adoita ter bo aire?','Why does Galicia usually have good air?'),
-   tr('El viento y la lluvia del Atlántico limpian el aire a menudo. Empeora con días sin viento, mucho tráfico o calima.','O vento e a choiva do Atlántico limpan o aire a miúdo. Empeora con días sen vento, moito tráfico ou calima.','Atlantic wind and rain clean the air often. It gets worse on still days, with heavy traffic or desert dust.')],
+  [tr('¿Por qué el viento y la lluvia limpian el aire?','Por que o vento e a choiva limpan o aire?','Why do wind and rain clean the air?'),
+   tr('El viento se lleva la contaminación lejos y la mezcla con aire limpio del Atlántico. La lluvia «lava» las partículas y las baja al suelo. Por eso Galicia suele tener buen aire. Mira la gráfica: con viento fuerte, las barras bajan.','O vento leva a contaminación lonxe e mestúraa con aire limpo do Atlántico. A choiva «lava» as partículas e báixaas ao chan. Por iso Galicia adoita ter bo aire. Mira a gráfica: con vento forte, as barras baixan.','Wind carries pollution away and mixes it with clean Atlantic air. Rain “washes” particles down to the ground. That is why Galicia usually has good air. Look at the chart: with strong wind, the bars go down.')],
+  [tr('¿Qué es la calima?','Que é a calima?','What is desert dust (calima)?'),
+   tr('Polvo muy fino del desierto del Sáhara que el viento trae hasta aquí. El cielo se vuelve amarillento y los coches amanecen con barro cuando llueve.','Po moi fino do deserto do Sáhara que o vento trae ata aquí. O ceo vólvese amarelado e os coches amencen con lama cando chove.','Very fine dust from the Sahara desert carried here by the wind. The sky turns yellowish and cars get muddy when it rains.')],
   [tr('¿Qué podemos hacer nosotros?','Que podemos facer nós?','What can we do?'),
    tr('Ir andando o en bici, usar el transporte público, no quemar restos y plantar árboles.','Ir andando ou en bici, usar o transporte público, non queimar restos e plantar árbores.','Walk or cycle, use public transport, avoid burning waste and plant trees.')]
-].map(([q,a])=>{const d=document.createElement('details');d.append(Object.assign(document.createElement('summary'),{textContent:q}),Object.assign(document.createElement('p'),{textContent:a}));return d;}));
+].map(([q,a])=>el('details',{},el('summary',{textContent:q}),el('p',{textContent:a}))));
 
-// ---------- Mapa ----------
-const mapa=L.map('mapa',{scrollWheelZoom:false}).setView([42.8,-8.0],innerWidth<600?6:7);
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(mapa);
-let sel=0, datos=null;
-try{const s=+localStorage.getItem('aireCiudad');if(s>=0&&s<CIUDADES.length)sel=s;}catch(_){}
+// ---------- Mapa y ciudades ----------
+const mapa=L.map('mapa',{scrollWheelZoom:false}).setView([42.8,-8.0],7);
 mapa.fitBounds(CIUDADES.map(c=>[c.lat,c.lon]),{padding:[30,30]});
-CIUDADES.forEach((c,i)=>{
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(mapa);
+const capaEst=L.layerGroup().addTo(mapa);
+let sel=0, aire=null, meteo=null, mundo=null, estaciones=null, modo='prev';
+try{const s=+localStorage.getItem('aireCiudad');if(s>=0&&s<CIUDADES.length)sel=s;}catch(_){}
+function botonCiudad(c,i){
   c.m=L.marker([c.lat,c.lon]).addTo(mapa).bindTooltip(c.n).on('click',()=>elegir(i));
-  const b=document.createElement('button');
-  b.append(c.dot=Object.assign(document.createElement('span'),{className:'dot'}),c.n);
-  b.onclick=()=>elegir(i); c.b=b; $('ciudades').append(b);
-});
+  c.b=el('button',{onclick:()=>elegir(i)},c.dot=el('span',{className:'dot'}),c.n);
+  $('ciudades').insertBefore(c.b,$('ubic'));
+}
+$('ciudades').append(el('button',{id:'ubic',textContent:'📍 '+tr('Mi ubicación','A miña localización','My location')}));
+CIUDADES.forEach(botonCiudad);
+// Mi ubicación: solo en este dispositivo, no se guarda; se redondea a ~1 km
+$('ubic').onclick=()=>{
+  if(!navigator.geolocation)return;
+  $('ubic').disabled=true;
+  navigator.geolocation.getCurrentPosition(p=>{
+    $('ubic').disabled=false;
+    const c={n:tr('Mi ubicación','A miña localización','My location'),lat:+p.coords.latitude.toFixed(2),lon:+p.coords.longitude.toFixed(2),propia:true};
+    let i=CIUDADES.findIndex(x=>x.propia);
+    if(i<0){i=CIUDADES.push(c)-1;botonCiudad(c,i);$('ubic').hidden=true;} else Object.assign(CIUDADES[i],c);
+    sel=i; cargar();
+  },()=>{$('ubic').disabled=false;alert(tr('No se pudo obtener la ubicación.','Non se puido obter a localización.','Could not get your location.'));},{maximumAge:6e5,timeout:15000});
+};
 function pintarMarcas(){
   CIUDADES.forEach((c,i)=>{
-    const v=datos&&datos[i]?.current?.european_aqi, nv=v!=null?nivel(v):null, t=i===sel?40:32;
+    const v=aire&&aire[i]?.current?.european_aqi, nv=v!=null?nivel(v):null, t=i===sel?40:32;
     c.m.setIcon(L.divIcon({className:'',iconSize:[t,t],html:`<div class="icono${i===sel?' sel':''}" style="width:${t}px;height:${t}px;background:${nv?nv.c:'#9fb3cc'};color:${nv?nv.tx:'#10233f'}">${v!=null?Math.round(v):'–'}</div>`}));
     c.m.setZIndexOffset(i===sel?1000:0);
     c.dot.style.background=nv?nv.c:'#9fb3cc'; c.b.setAttribute('aria-pressed',i===sel);
   });
 }
-function elegir(i){sel=i;try{localStorage.setItem('aireCiudad',i);}catch(_){} pintar();}
+function elegir(i){sel=i;if(!CIUDADES[i].propia)try{localStorage.setItem('aireCiudad',i);}catch(_){} pintar();}
 
-// ---------- Datos (Open-Meteo, modelo europeo CAMS) ----------
-const API='https://air-quality-api.open-meteo.com/v1/air-quality?timezone=Europe%2FMadrid&forecast_days=3'+
-  '&latitude='+CIUDADES.map(c=>c.lat).join(',')+'&longitude='+CIUDADES.map(c=>c.lon).join(',')+
-  '&current=european_aqi,'+CONTAMINANTES.map(c=>c.k).join(',')+','+CONTAMINANTES.filter(c=>c.i).map(c=>c.i).join(',')+',uv_index'+
-  '&hourly=european_aqi,uv_index,'+POLENES.map(p=>p.k).join(',');
+// ---------- Estaciones oficiales de la Xunta (MeteoGalicia) ----------
+const etiquetaEst=e=>[e.icaEs,e.icaGl,e.icaEn][L0]||e.icaEs;
+function pintarEstaciones(){
+  capaEst.clearLayers();
+  if(!estaciones||!$('verEst').checked)return;
+  for(const e of estaciones){
+    const lat=+e.latitud, lon=+e.longitud; if(!Number.isFinite(lat)||!Number.isFinite(lon))continue;
+    const sinDatos=e.ica<0;
+    L.marker([lat,lon],{icon:L.divIcon({className:'',iconSize:[14,14],html:`<div class="est" style="background:${e.color||'#ddd'}"></div>`}),zIndexOffset:-100})
+      .bindTooltip(`${e.estacion.trim()} · ${etiquetaEst(e)}`+(sinDatos?'':` · ${NOMBRE_PARAM[e.maximo]||e.maximo} ${fmt(e.valor,1)} µg/m³`))
+      .addTo(capaEst);
+  }
+}
+$('verEst').onchange=pintarEstaciones;
+
+// ---------- Datos ----------
+const coords=l=>'&latitude='+l.map(c=>c.lat).join(',')+'&longitude='+l.map(c=>c.lon).join(',');
+const urlAire=()=>'https://air-quality-api.open-meteo.com/v1/air-quality?timezone=Europe%2FMadrid&past_days=7&forecast_days=3'+coords(CIUDADES)+
+  '&current=european_aqi,'+CONTAMINANTES.map(c=>c.k).join(',')+','+CONTAMINANTES.filter(c=>c.i).map(c=>c.i).join(',')+
+  '&hourly=european_aqi,uv_index,dust,'+POLENES.map(p=>p.k).join(',');
+const urlMeteo=()=>'https://api.open-meteo.com/v1/forecast?timezone=Europe%2FMadrid&past_days=7&forecast_days=3&wind_speed_unit=kmh'+coords(CIUDADES)+
+  '&current=wind_speed_10m,wind_direction_10m,precipitation&hourly=wind_speed_10m,precipitation';
+const URL_MUNDO='https://air-quality-api.open-meteo.com/v1/air-quality?current=european_aqi'+coords(MUNDO);
+const URL_XUNTA='https://servizos.meteogalicia.gal/mgrss/caire/jsonICAActual.action';
+async function json(u){const r=await fetch(u);if(!r.ok)throw Error(r.status);return r.json();}
+const lista=d=>Array.isArray(d)?d:[d];
 async function cargar(){
-  if(document.hidden&&datos)return;
-  try{
-    const r=await fetch(API); if(!r.ok)throw Error(r.status);
-    const d=await r.json(); datos=Array.isArray(d)?d:[d];
-    try{localStorage.setItem('aireDatos',JSON.stringify({t:Date.now(),d:datos}));}catch(_){}
-    $('aviso').hidden=true;
-  }catch(_){
+  if(document.hidden&&aire)return;
+  const [a,m,w,x]=await Promise.allSettled([json(urlAire()),json(urlMeteo()),json(URL_MUNDO),
+    // Primero directamente a MeteoGalicia; si el navegador no lo permite, la copia que GitHub descarga cada hora
+    json(URL_XUNTA).catch(()=>json('estaciones.json'))]);
+  if(a.status==='fulfilled'){aire=lista(a.value);try{localStorage.setItem('aireDatos',JSON.stringify({t:Date.now(),d:aire}));}catch(_){} $('avisoRed').hidden=true;}
+  else{
     let c=null; try{c=JSON.parse(localStorage.getItem('aireDatos'));}catch(_){}
-    if(c&&!datos)datos=c.d;
-    $('aviso').hidden=false;
-    $('aviso').textContent=datos?tr('Sin conexión: se muestran los últimos datos guardados.','Sen conexión: amósanse os últimos datos gardados.','Offline: showing the last saved data.')
+    if(c&&!aire)aire=c.d;
+    $('avisoRed').hidden=false;
+    $('avisoRed').textContent=aire?tr('Sin conexión: se muestran los últimos datos guardados.','Sen conexión: amósanse os últimos datos gardados.','Offline: showing the last saved data.')
       :tr('No se pudieron cargar los datos. Revisa la conexión.','Non se puideron cargar os datos. Revisa a conexión.','Could not load the data. Check the connection.');
   }
-  pintar();
+  if(m.status==='fulfilled')meteo=lista(m.value);
+  if(w.status==='fulfilled')mundo=lista(w.value);
+  if(x.status==='fulfilled'&&Array.isArray(x.value.icas))estaciones=x.value.icas;
+  pintarEstaciones(); pintar();
 }
 
 // ---------- Pintar ----------
+const indiceHora=(h,t)=>Math.max(0,h.time.indexOf(t.slice(0,13)+':00'));
 function pintar(){
   pintarMarcas();
-  const d=datos&&datos[sel]; if(!d||!d.current)return;
-  const cur=d.current, v=cur.european_aqi, nv=nivel(v);
+  const d=aire&&aire[sel]; if(!d||!d.current)return;
+  const cur=d.current, v=cur.european_aqi, nv=nivel(v), c=CIUDADES[sel];
   $('num').style.background=nv.c; $('num').style.color=nv.tx; $('num').firstChild.textContent=Math.round(v);
-  $('nivel').textContent=`${CIUDADES[sel].n}: ${tr('calidad','calidade','quality')} ${nv.n.toLowerCase()}`;
+  $('nivel').textContent=`${c.n}: ${tr('calidad','calidade','quality')} ${nv.n.toLowerCase()}`;
   $('consejo').textContent=nv.k;
-  // UV: el máximo de hoy, más útil que el de este momento
+  // Viento, lluvia y UV
   const hoy=cur.time.slice(0,10), uvs=d.hourly.time.map((t,i)=>t.startsWith(hoy)?d.hourly.uv_index[i]:null).filter(x=>x!=null);
-  const uvMax=uvs.length?Math.max(...uvs):cur.uv_index;
-  $('uv').textContent=`☀️ ${tr('Índice UV máximo hoy','Índice UV máximo hoxe','Max UV index today')}: ${fmt(uvMax,1)} (${nivelUV(uvMax)}) · ${tr('Actualizado','Actualizado','Updated')}: ${new Date(cur.time).toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'})}`;
+  const uvMax=uvs.length?Math.max(...uvs):null, mt=meteo&&meteo[sel]?.current;
+  const partes=[];
+  if(mt){partes.push(`💨 ${tr('Viento','Vento','Wind')} ${fmt(mt.wind_speed_10m)} km/h ${tr('del','do','from the')} ${RUMBOS[Math.round(mt.wind_direction_10m/45)%8]}`);
+    partes.push(`🌧️ ${tr('Lluvia','Choiva','Rain')}: ${mt.precipitation>0?fmt(mt.precipitation,1)+' mm':tr('no llueve','non chove','none')}`);}
+  if(uvMax!=null)partes.push(`☀️ UV ${tr('máx. hoy','máx. hoxe','max today')} ${fmt(uvMax,1)} (${nivelUV(uvMax)})`);
+  partes.push(`${tr('Actualizado','Actualizado','Updated')} ${new Date(cur.time).toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'})}`);
+  $('tiempo').textContent=partes.join(' · ');
+  // Estación oficial más cercana
+  const cerca=(estaciones||[]).filter(e=>e.ica>=0&&Number.isFinite(+e.latitud)).map(e=>({e,km:distKm(c.lat,c.lon,+e.latitud,+e.longitud)})).sort((a,b)=>a.km-b.km)[0];
+  $('estacion').textContent=cerca&&cerca.km<40?`📡 ${tr('Estación oficial más cercana','Estación oficial máis próxima','Nearest official station')}: ${cerca.e.estacion.trim()} (${fmt(cerca.km)} km) — ${etiquetaEst(cerca.e)}, ${NOMBRE_PARAM[cerca.e.maximo]||cerca.e.maximo} ${fmt(cerca.e.valor,1)} µg/m³`:'';
+  // Aviso de calima: polvo del Sáhara en las próximas 48 h
+  const i0=indiceHora(d.hourly,cur.time), polvo=(d.hourly.dust||[]).slice(i0,i0+48).filter(x=>x!=null), pMax=polvo.length?Math.max(...polvo):0;
+  $('calima').hidden=pMax<20;
+  $('calima').textContent=pMax>=50?`🏜️ ${tr('Aviso de calima','Aviso de calima','Desert dust warning')}: ${tr('llega polvo del Sáhara (hasta','chega po do Sáhara (ata','Saharan dust is arriving (up to')} ${fmt(pMax)} µg/m³). ${tr('El cielo puede verse amarillento.','O ceo pode verse amarelado.','The sky may look yellowish.')}`
+    :`🏜️ ${tr('Algo de polvo del Sáhara en las próximas 48 h','Algo de po do Sáhara nas próximas 48 h','Some Saharan dust in the next 48 h')} (${tr('hasta','ata','up to')} ${fmt(pMax)} µg/m³).`;
   // Contaminantes
-  $('cont').replaceChildren(...CONTAMINANTES.map(c=>{
-    const val=cur[c.k]; if(val==null)return document.createComment('');
-    const sub=c.i?cur[c.i]:null, n=sub!=null?nivel(sub):null;
-    const t=document.createElement('div'); t.className='tarjeta';
-    t.innerHTML=`<div class="cab"><span></span><span class="val"></span></div><div class="barra"><i></i></div><p></p>`;
-    t.querySelector('.cab span').textContent=c.n;
-    t.querySelector('.val').textContent=`${fmt(val,1)} µg/m³`;
-    const i=t.querySelector('.barra i');
-    if(n){i.style.width=Math.min(100,sub)+'%';i.style.background=n.c;i.title=`${tr('Índice','Índice','Index')} ${Math.round(sub)}: ${n.n}`;}
-    else{t.querySelector('.barra').remove();}
-    t.querySelector('p').textContent=(n?`${n.n}. `:'')+c.d;
+  $('cont').replaceChildren(...CONTAMINANTES.filter(k=>cur[k.k]!=null).map(k=>{
+    const sub=k.i?cur[k.i]:null, n=sub!=null?nivel(sub):null;
+    const t=el('div',{className:'tarjeta'},el('div',{className:'cab'},el('span',{textContent:k.n}),el('span',{className:'val',textContent:`${fmt(cur[k.k],1)} µg/m³`})));
+    if(n){const i=el('i',{title:`${tr('Índice','Índice','Index')} ${Math.round(sub)}: ${n.n}`});i.style.width=Math.min(100,sub)+'%';i.style.background=n.c;t.append(el('div',{className:'barra'},i));}
+    t.append(el('p',{textContent:(n?`${n.n}. `:'')+k.d}));
     return t;}));
   grafica(d);
-  // Ranking
-  const orden=CIUDADES.map((c,i)=>({c,i,v:datos[i]?.current?.european_aqi})).filter(x=>x.v!=null).sort((a,b)=>a.v-b.v);
-  $('lista').replaceChildren(...orden.map(({c,i,v})=>{const li=document.createElement('li'), n=nivel(v);
-    li.innerHTML='<span class="dot"></span> <b></b> · <span></span> ';
-    li.querySelector('.dot').style.background=n.c; li.querySelector('b').textContent=c.n;
-    li.querySelectorAll('span')[1].textContent=Math.round(v); li.append(n.n.toLowerCase());
-    if(i===sel)li.style.fontWeight='700'; li.onclick=()=>elegir(i); return li;}));
-  // Polen: máximo en las próximas 24 h
-  const ahoraI=Math.max(0,d.hourly.time.indexOf(cur.time.slice(0,13)+':00'));
+  // Ranking gallego
+  const orden=CIUDADES.map((c,i)=>({c,i,v:aire[i]?.current?.european_aqi})).filter(x=>x.v!=null&&!x.c.propia).sort((a,b)=>a.v-b.v);
+  $('lista').replaceChildren(...orden.map(({c,i,v})=>{const n=nivel(v), dot=el('span',{className:'dot'}); dot.style.background=n.c;
+    const li=el('li',{onclick:()=>elegir(i)},dot,' ',el('b',{textContent:c.n}),' · ',el('span',{textContent:Math.round(v)}),' '+n.n.toLowerCase());
+    if(i===sel)li.style.fontWeight='700'; return li;}));
+  pintarMundo();
+  // Polen
   $('polen').replaceChildren(...POLENES.map(p=>{
-    const serie=(d.hourly[p.k]||[]).slice(ahoraI,ahoraI+24).filter(x=>x!=null);
+    const serie=(d.hourly[p.k]||[]).slice(i0,i0+24).filter(x=>x!=null);
     const max=serie.length?Math.max(...serie):null; const [txt,col]=max==null?[tr('Sin datos','Sen datos','No data'),'#9fb3cc']:nivelPolen(max);
-    const t=document.createElement('div'); t.className='tarjeta';
-    t.innerHTML='<div class="cab"><span></span><span class="val"></span></div>';
-    t.querySelector('.cab span').textContent=p.n;
-    const val=t.querySelector('.val'); val.innerHTML='<span class="dot"></span> '; val.firstChild.style.background=col;
-    val.append(txt+(max?` (${fmt(max)} ${tr('granos/m³','grans/m³','grains/m³')})`:''));
-    return t;}));
+    const dot=el('span',{className:'dot'}); dot.style.background=col;
+    return el('div',{className:'tarjeta'},el('div',{className:'cab'},el('span',{textContent:p.n}),el('span',{className:'val'},dot,' '+txt+(max?` (${fmt(max)} ${tr('granos/m³','grans/m³','grains/m³')})`:''))));}));
+}
+// Comparación con el mundo: barras horizontales, Galicia incluida
+function pintarMundo(){
+  if(!mundo)return;
+  const c=CIUDADES[sel], filas=MUNDO.map((m,i)=>({n:m.n,v:mundo[i]?.current?.european_aqi})).filter(x=>x.v!=null);
+  if(aire&&aire[sel]?.current)filas.push({n:c.n,v:aire[sel].current.european_aqi,casa:true});
+  filas.sort((a,b)=>a.v-b.v);
+  const max=Math.max(100,...filas.map(f=>f.v));
+  $('filas').replaceChildren(...filas.map(f=>{const n=nivel(f.v), bar=el('div',{className:'bar',title:n.n});
+    bar.style.width=Math.max(2,f.v/max*100)+'%'; bar.style.background=n.c;
+    return el('div',{className:'fila'+(f.casa?' casa':'')},el('span',{textContent:(f.casa?'📍 ':'')+f.n}),el('div',{},bar),el('b',{textContent:Math.round(f.v)}));}));
 }
 
-// Gráfica de barras de las próximas 48 h, coloreada por nivel
+// Gráfica: barras del índice (coloreadas por nivel) + viento en línea y lluvia en azul
+$('pPrev').onclick=()=>{modo='prev';pintar();}; $('pHist').onclick=()=>{modo='hist';pintar();};
 function grafica(d){
-  const h=d.hourly, i0=Math.max(0,h.time.indexOf(d.current.time.slice(0,13)+':00'));
-  const t=h.time.slice(i0,i0+48), v=h.european_aqi.slice(i0,i0+48);
-  const W=720,H=200,pl=30,pb=28,pt=8, maxV=Math.max(60,...v.filter(x=>x!=null))*1.1, bw=(W-pl)/t.length;
-  const y=x=>pt+(H-pt-pb)*(1-x/maxV);
-  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${$('tprev').textContent}">`;
-  [0,20,40,60,80,100].filter(x=>x<maxV).forEach(x=>{s+=`<line x1="${pl}" x2="${W}" y1="${y(x)}" y2="${y(x)}" stroke="currentColor" stroke-opacity=".12"/><text x="${pl-4}" y="${y(x)+4}" text-anchor="end">${x}</text>`;});
+  $('pPrev').setAttribute('aria-pressed',modo==='prev'); $('pHist').setAttribute('aria-pressed',modo==='hist');
+  const h=d.hourly, ia=indiceHora(h,d.current.time), desde=modo==='prev'?ia:Math.max(0,ia-168), hasta=modo==='prev'?ia+48:ia+1;
+  const t=h.time.slice(desde,hasta), v=h.european_aqi.slice(desde,hasta);
+  const m=meteo&&meteo[sel]?.hourly, idx=m?new Map(m.time.map((x,i)=>[x,i])):null;
+  const viento=t.map(x=>idx&&idx.has(x)?m.wind_speed_10m[idx.get(x)]:null), lluvia=t.map(x=>idx&&idx.has(x)?m.precipitation[idx.get(x)]:null);
+  const W=720,H=220,pl=30,pr=34,pb=28,pt=8, maxV=Math.max(60,...v.filter(x=>x!=null))*1.1, bw=(W-pl-pr)/t.length;
+  const maxW=Math.max(30,...viento.filter(x=>x!=null))*1.1, maxR=Math.max(2,...lluvia.filter(x=>x!=null));
+  const y=x=>pt+(H-pt-pb)*(1-x/maxV), yw=x=>pt+(H-pt-pb)*(1-x/maxW);
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${T.tgraf}">`;
+  [0,20,40,60,80,100].filter(x=>x<maxV).forEach(x=>{s+=`<line x1="${pl}" x2="${W-pr}" y1="${y(x)}" y2="${y(x)}" stroke="currentColor" stroke-opacity=".12"/><text x="${pl-4}" y="${y(x)+4}" text-anchor="end">${x}</text>`;});
   t.forEach((tt,k)=>{
-    const x=v[k]; if(x==null)return; const n=nivel(x), hora=new Date(tt);
-    s+=`<rect x="${pl+k*bw+1}" y="${y(x)}" width="${Math.max(1,bw-2)}" height="${y(0)-y(x)}" rx="2" fill="${n.c}"><title>${hora.toLocaleString(LOC,{weekday:'short',hour:'2-digit',minute:'2-digit'})}: ${Math.round(x)} (${n.n})</title></rect>`;
-    if(hora.getHours()%6===0)s+=`<text x="${pl+k*bw+bw/2}" y="${H-12}" text-anchor="middle">${hora.getHours()===0?hora.toLocaleDateString(LOC,{weekday:'short'}):String(hora.getHours()).padStart(2,'0')+'h'}</text>`;
+    const x=v[k], hora=new Date(tt), x0=pl+k*bw;
+    if(lluvia[k]>0)s+=`<rect x="${x0}" y="${pt}" width="${bw}" height="${(H-pt-pb)*Math.min(1,lluvia[k]/maxR)}" fill="#3b82f6" opacity=".25"><title>${tr('Lluvia','Choiva','Rain')}: ${fmt(lluvia[k],1)} mm</title></rect>`;
+    if(x!=null){const n=nivel(x);s+=`<rect x="${x0+(bw>3?1:0)}" y="${y(x)}" width="${Math.max(1,bw-(bw>3?2:0))}" height="${y(0)-y(x)}" rx="${bw>3?2:0}" fill="${n.c}"><title>${hora.toLocaleString(LOC,{weekday:'short',hour:'2-digit',minute:'2-digit'})}: ${Math.round(x)} (${n.n})${viento[k]!=null?` · ${tr('viento','vento','wind')} ${fmt(viento[k])} km/h`:''}</title></rect>`;}
+    const marca=modo==='prev'?hora.getHours()%6===0:hora.getHours()===0;
+    if(marca)s+=`<text x="${x0+bw/2}" y="${H-12}" text-anchor="middle">${hora.getHours()===0?hora.toLocaleDateString(LOC,{weekday:'short',day:modo==='hist'?'numeric':undefined}):String(hora.getHours()).padStart(2,'0')+'h'}</text>`;
   });
-  s+=`<text x="${pl+2}" y="${H-1}">${tr('ahora →','agora →','now →')}</text></svg>`;
+  const pts=viento.map((w,k)=>w==null?null:`${pl+k*bw+bw/2},${yw(w)}`).filter(Boolean);
+  if(pts.length){s+=`<polyline points="${pts.join(' ')}" fill="none" stroke="currentColor" stroke-width="2" opacity=".75"/>`;
+    [0,Math.round(maxW/2),Math.round(maxW/1.1)].forEach(w=>{s+=`<text x="${W-pr+4}" y="${yw(w)+4}">${w}</text>`;});}
+  s+=`<text x="${modo==='prev'?pl+2:W-pr-2}" y="${H-1}" text-anchor="${modo==='prev'?'start':'end'}">${modo==='prev'?tr('ahora →','agora →','now →'):tr('← ahora','← agora','← now')}</text></svg>`;
   $('svg').innerHTML=s;
+  $('leyenda').innerHTML='';
+  $('leyenda').append(tr('Barras: índice de calidad del aire.','Barras: índice de calidade do aire.','Bars: air quality index.'),
+    el('i',{style:'background:currentColor'}),tr('viento (km/h, escala derecha)','vento (km/h, escala dereita)','wind (km/h, right scale)'),
+    el('i',{style:'background:#3b82f6;height:10px;opacity:.4'}),tr('lluvia','choiva','rain'));
 }
 
-$('fuente').innerHTML='';
-$('fuente').append(tr('Datos: ','Datos: ','Data: '),Object.assign(document.createElement('a'),{href:'https://open-meteo.com/en/docs/air-quality-api',target:'_blank',rel:'noopener',textContent:'Open-Meteo',style:'color:inherit'}),
-  tr(' (modelo europeo CAMS de Copernicus, CC BY 4.0). Son estimaciones, no medidas oficiales de estaciones.',' (modelo europeo CAMS de Copernicus, CC BY 4.0). Son estimacións, non medidas oficiais de estacións.',' (Copernicus CAMS European model, CC BY 4.0). These are estimates, not official station readings.'));
+// ---------- Proyector ----------
+function proyector(si){
+  document.body.classList.toggle('proy',si);
+  setTimeout(()=>{mapa.invalidateSize();mapa.fitBounds(CIUDADES.map(c=>[c.lat,c.lon]),si?{paddingTopLeft:[40,60],paddingBottomRight:[40,260]}:{padding:[30,30]});},200);
+}
+$('proy').onclick=()=>{proyector(true);document.documentElement.requestFullscreen?.().catch(()=>{});};
+$('salir').onclick=()=>{proyector(false);if(document.fullscreenElement)document.exitFullscreen();};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)proyector(false);});
+
+$('fuente').append(tr('Datos: ','Datos: ','Data: '),el('a',{href:'https://open-meteo.com/',target:'_blank',rel:'noopener',textContent:'Open-Meteo',style:'color:inherit'}),
+  tr(' (modelo europeo CAMS de Copernicus, CC BY 4.0) y ',' (modelo europeo CAMS de Copernicus, CC BY 4.0) e ',' (Copernicus CAMS European model, CC BY 4.0) and '),
+  el('a',{href:'https://www.meteogalicia.gal/Caire/',target:'_blank',rel:'noopener',textContent:tr('Red de Calidad del Aire de Galicia (MeteoGalicia, CC BY-SA 4.0)','Rede de Calidade do Aire de Galicia (MeteoGalicia, CC BY-SA 4.0)','Galician Air Quality Network (MeteoGalicia, CC BY-SA 4.0)'),style:'color:inherit'}),'.');
 pintarMarcas(); cargar();
 setInterval(cargar,30*60*1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)cargar();});

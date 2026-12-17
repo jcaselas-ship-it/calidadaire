@@ -1,6 +1,6 @@
 // Calidad del aire: funciona sin conexión con lo último que se haya descargado.
 // Cambia VERSION cuando modifiques index.html para que los móviles cojan la versión nueva.
-const VERSION = 'v1';
+const VERSION = 'v2';
 const APP = 'app-' + VERSION, LIBS = 'libs-v1', MAPA = 'mapa-v1';
 const MAX_TESELAS = 400;
 const BASICOS = ['./', 'index.html', 'manifest.json', 'icons/icon-192.png', 'icons/icon-512.png'];
