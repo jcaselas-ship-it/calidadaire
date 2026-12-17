@@ -249,9 +249,17 @@ const URL_MUNDO='https://air-quality-api.open-meteo.com/v1/air-quality?current=e
 const URL_XUNTA='https://servizos.meteogalicia.gal/mgrss/caire/jsonICAActual.action';
 async function json(u){const r=await fetch(u);if(!r.ok)throw Error(r.status);return r.json();}
 const lista=d=>Array.isArray(d)?d:[d];
+// Copia que GitHub descarga cada hora para todos (datos.json): así un aula entera no agota el límite gratuito
+// de Open-Meteo. Si es vieja o se ha pedido «Mi ubicación», se consulta directamente.
+async function copiaHoraria(){
+  if(CIUDADES.some(c=>c.propia))return null;
+  try{const r=await fetch('datos.json',{cache:'no-cache'});if(!r.ok)return null;const d=await r.json();return Date.now()-d.t<3*36e5&&d.aire?d:null;}catch(_){return null;}
+}
 async function cargar(){
   if(document.hidden&&aire)return;
-  const [a,m,w,x]=await Promise.allSettled([json(urlAire()),json(urlMeteo()),json(URL_MUNDO),
+  const copia=await copiaHoraria();
+  const directo=(u,clave)=>copia&&copia[clave]?Promise.resolve(copia[clave]):json(u);
+  const [a,m,w,x]=await Promise.allSettled([directo(urlAire(),'aire'),directo(urlMeteo(),'meteo'),directo(URL_MUNDO,'mundo'),
     // Primero directamente a MeteoGalicia; si el navegador no lo permite, la copia que GitHub descarga cada hora
     json(URL_XUNTA).catch(()=>json('estaciones.json'))]);
   if(a.status==='fulfilled'){aire=lista(a.value);try{localStorage.setItem('aireDatos',JSON.stringify({t:Date.now(),d:aire}));}catch(_){} $('avisoRed').hidden=true;}
@@ -371,7 +379,7 @@ $('fuente').append(tr('Datos: ','Datos: ','Data: '),el('a',{href:'https://open-m
   tr(' (modelo europeo CAMS de Copernicus, CC BY 4.0) y ',' (modelo europeo CAMS de Copernicus, CC BY 4.0) e ',' (Copernicus CAMS European model, CC BY 4.0) and '),
   el('a',{href:'https://www.meteogalicia.gal/Caire/',target:'_blank',rel:'noopener',textContent:tr('Red de Calidad del Aire de Galicia (MeteoGalicia, CC BY-SA 4.0)','Rede de Calidade do Aire de Galicia (MeteoGalicia, CC BY-SA 4.0)','Galician Air Quality Network (MeteoGalicia, CC BY-SA 4.0)'),style:'color:inherit'}),'.');
 pintarMarcas(); cargar();
-setInterval(cargar,30*60*1000);
+setInterval(cargar,15*60*1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)cargar();});
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script></body></html>

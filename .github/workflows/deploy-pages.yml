@@ -3,7 +3,7 @@ on:
   push:
     branches: ["main"]
   schedule:
-    # Cada hora: copia de las estaciones de la Xunta por si el navegador no puede leerlas directamente
+    # Cada hora: copia de todos los datos (Open-Meteo y estaciones de la Xunta) para que la lean todos los alumnos
     - cron: "23 * * * *"
   workflow_dispatch:
 permissions:
@@ -30,6 +30,9 @@ jobs:
           python3 -c "import json;d=json.load(open('estaciones.tmp'));assert d['icas']"
           mv estaciones.tmp estaciones.json
           rm -f estaciones.tmp
+      - name: Descargar calidad del aire, viento y ciudades del mundo (Open-Meteo)
+        continue-on-error: true
+        run: python3 actualizar.py
       - uses: actions/configure-pages@v5
       # Página estática: se publica tal cual, sin compilar
       - uses: actions/upload-pages-artifact@v3

@@ -20,7 +20,7 @@ Página para clase: cómo está hoy el aire en Galicia. En castellano, gallego e
 ## Datos
 
 - Estaciones oficiales: [Red de Calidad del Aire de Galicia](https://www.meteogalicia.gal/Caire/) (MeteoGalicia, CC BY-SA 4.0). La página las pide directamente; si el navegador no lo permite, usa `estaciones.json`, que el workflow descarga cada hora al publicar (no se guarda en el repo).
-- Modelo, viento y lluvia: [Open-Meteo](https://open-meteo.com/en/docs/air-quality-api), con el modelo europeo CAMS de Copernicus (CC BY 4.0). Son estimaciones, no medidas de estaciones oficiales. La página los pide al abrirse y cada 30 minutos; no necesita clave ni servidor.
+- Modelo, viento y lluvia: [Open-Meteo](https://open-meteo.com/en/docs/air-quality-api), con el modelo europeo CAMS de Copernicus (CC BY 4.0). Son estimaciones, no medidas de estaciones oficiales. El workflow los descarga cada hora en `datos.json` (con `actualizar.py`), y la página lee esa copia: así un aula entera, que comparte conexión, no agota el límite gratuito de Open-Meteo. Si la copia tiene más de 3 horas, o se usa «Mi ubicación», la página consulta directamente. No necesita clave ni servidor.
 
 ## Publicación
 
