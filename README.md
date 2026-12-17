@@ -1,30 +1,23 @@
-# Misión vuelo
+# Calidad del aire
 
-Página para clase: aviones comerciales en tiempo real sobre Galicia y A Coruña, en mapa y globo 3D, con cuenta atrás hasta que un avión pase por encima. En castellano, gallego e inglés.
+Página para clase: cómo está hoy el aire en Galicia. En castellano, gallego e inglés.
 
-**Ver la página:** https://jcaselas-ship-it.github.io/misionvuelos/
+**Ver la página:** https://jcaselas-ship-it.github.io/calidadaire/
 
-## De dónde salen los datos
+## Qué hace
 
-- **Aviones:** se piden directamente desde el navegador cada 20 segundos a la primera fuente gratuita que responda: [adsb.fi](https://adsb.fi) o [adsb.lol](https://adsb.lol). Si ninguna responde, a [OpenSky Network](https://opensky-network.org), cada 60 segundos (ver límite abajo). Entre una consulta y otra, la página mueve cada avión según su rumbo y velocidad.
-- **Rutas (origen y destino):** [adsbdb](https://www.adsbdb.com), solo del avión que se elige.
-- **Viento y pista en uso en Alvedro, Lavacolla y Peinador:** [Open-Meteo](https://open-meteo.com).
+- Mapa de Galicia con el índice europeo de calidad del aire de A Coruña, Santiago, Vigo, Ourense, Lugo, Pontevedra y Ferrol, en colores de semáforo.
+- Para la ciudad elegida: nota, nivel y un consejo para los alumnos, e índice UV máximo del día.
+- Cada contaminante (partículas PM2,5 y PM10, NO₂, ozono, SO₂ y polvo del desierto) con su valor y una explicación sencilla.
+- Previsión de las próximas 48 horas, ranking de ciudades y polen de las próximas 24 horas.
+- Se puede instalar como app (PWA) y sin conexión muestra los últimos datos descargados.
 
-OpenSky da gratis 400 créditos al día por conexión (sin cuenta). La zona de Galicia gasta 1 crédito por consulta, así que da para unas 6 horas al día por conexión. Las zonas Península y Europa gastan 3. Ojo: en un colegio todos los ordenadores suelen compartir la misma conexión. Si se agota el cupo, la página lo avisa y vuelve a intentarlo sola más tarde. Con la pestaña oculta no hace consultas.
+## Datos
 
-## Puesta en marcha (una sola vez)
+[Open-Meteo](https://open-meteo.com/en/docs/air-quality-api), con el modelo europeo CAMS de Copernicus (CC BY 4.0). Son estimaciones, no medidas de estaciones oficiales. La página los pide al abrirse y cada 30 minutos; no necesita clave ni servidor.
 
-1. **Settings → Pages → Source:** «GitHub Actions».
-2. Cada vez que se sube un cambio a `main`, el workflow `deploy-pages.yml` compila la app y la publica.
+## Publicación
 
-## Desarrollo
+El workflow `deploy-pages.yml` publica la página en GitHub Pages cada vez que se sube un cambio a `main` (en Settings → Pages, Source: «GitHub Actions»).
 
-```
-npm ci
-npm run dev      # servidor local
-npm run build    # versión para publicar (carpeta dist)
-```
-
-## App (PWA)
-
-Se puede instalar en el móvil o el ordenador. Sin conexión se abre la app, pero los aviones necesitan conexión.
+Al cambiar `index.html`, sube la `VERSION` de `sw.js` para que los dispositivos donde está instalada cojan la versión nueva.

@@ -1,7 +1,7 @@
 {
-  "name": "Misión vuelo",
-  "short_name": "Vuelos",
-  "description": "Aviones comerciales en tiempo real sobre Galicia y A Coruña, en mapa y globo 3D.",
+  "name": "Calidad del aire",
+  "short_name": "Aire",
+  "description": "Calidad del aire en Galicia para clase: semáforo, contaminantes explicados, previsión y polen.",
   "lang": "es",
   "start_url": "./",
   "scope": "./",
